@@ -1,0 +1,33 @@
+@model IReadOnlyCollection<AttMngr.Web.Models.Entities.AttendanceUser>
+
+@{
+    ViewData["Title"] = "Users";
+}
+
+<h1 class="mb-3">Users</h1>
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>PIN</th>
+        <th>Name</th>
+        <th>Privilege</th>
+        <th>Card</th>
+        <th>Templates</th>
+        <th>Last Updated (UTC)</th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr>
+            <td>@u.Pin</td>
+            <td>@u.Name</td>
+            <td>@u.Privilege</td>
+            <td>@u.CardNumber</td>
+            <td>@u.BiometricTemplates.Count</td>
+            <td>@u.UpdatedUtc.ToString("u")</td>
+        </tr>
+    }
+    </tbody>
+</table>
