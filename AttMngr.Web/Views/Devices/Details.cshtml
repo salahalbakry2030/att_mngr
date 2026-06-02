@@ -1,0 +1,90 @@
+@model AttMngr.Web.ViewModels.DeviceDetailsViewModel
+
+@{
+    ViewData["Title"] = "Device Details";
+}
+
+<h1 class="mb-3">Device @Model.Device.SerialNumber</h1>
+
+@if (TempData["Success"] is string success)
+{
+    <div class="alert alert-success">@success</div>
+}
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Device Info</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4">Name</dt><dd class="col-sm-8">@Model.Device.DeviceName</dd>
+                    <dt class="col-sm-4">Platform</dt><dd class="col-sm-8">@Model.Device.Platform</dd>
+                    <dt class="col-sm-4">Firmware</dt><dd class="col-sm-8">@Model.Device.FirmwareVersion</dd>
+                    <dt class="col-sm-4">IP</dt><dd class="col-sm-8">@Model.Device.IpAddress</dd>
+                    <dt class="col-sm-4">Last Seen</dt><dd class="col-sm-8">@Model.Device.LastSeenUtc.ToString("u")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Transfer User to Device</div>
+            <div class="card-body">
+                <form asp-action="TransferUser" method="post">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="deviceId" value="@Model.Device.Id" />
+                    <div class="mb-3">
+                        <label class="form-label" for="userId">User</label>
+                        <select class="form-select" id="userId" name="userId" required>
+                            <option value="">Choose user</option>
+                            @foreach (var user in Model.Users)
+                            {
+                                <option value="@user.Id">@user.Pin - @user.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Queue Transfer</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Device Options</div>
+    <div class="card-body">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>Key</th><th>Value</th></tr></thead>
+            <tbody>
+            @foreach (var option in Model.Device.Options.OrderBy(o => o.Key))
+            {
+                <tr><td>@option.Key</td><td>@option.Value</td></tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header">Latest Commands</div>
+    <div class="card-body">
+        <table class="table table-sm mb-0">
+            <thead><tr><th>ID</th><th>Status</th><th>Queued</th><th>Command</th></tr></thead>
+            <tbody>
+            @foreach (var command in Model.Device.Commands.OrderByDescending(c => c.QueuedAtUtc).Take(20))
+            {
+                <tr>
+                    <td>@command.Id</td>
+                    <td>@command.Status</td>
+                    <td>@command.QueuedAtUtc.ToString("u")</td>
+                    <td><code>@command.CommandText</code></td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+</div>

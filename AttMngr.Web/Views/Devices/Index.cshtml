@@ -1,0 +1,44 @@
+@model IReadOnlyCollection<AttMngr.Web.Models.Entities.Device>
+
+@{
+    ViewData["Title"] = "Devices";
+}
+
+<h1 class="mb-3">Connected Devices</h1>
+
+<table class="table table-striped">
+    <thead>
+    <tr>
+        <th>Serial Number</th>
+        <th>Name</th>
+        <th>Platform</th>
+        <th>Firmware</th>
+        <th>Status</th>
+        <th>Last Seen (UTC)</th>
+        <th></th>
+    </tr>
+    </thead>
+    <tbody>
+    @foreach (var d in Model)
+    {
+        <tr>
+            <td>@d.SerialNumber</td>
+            <td>@d.DeviceName</td>
+            <td>@d.Platform</td>
+            <td>@d.FirmwareVersion</td>
+            <td>
+                @if (d.IsOnline)
+                {
+                    <span class="badge bg-success">Online</span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">Offline</span>
+                }
+            </td>
+            <td>@d.LastSeenUtc.ToString("u")</td>
+            <td><a asp-action="Details" asp-route-id="@d.Id" class="btn btn-sm btn-primary">Open</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
